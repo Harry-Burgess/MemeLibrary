@@ -1,0 +1,9 @@
+# yours, never for the repository
+.env
+memes/
+library/
+
+.venv/
+venv/
+__pycache__/
+*.pyc

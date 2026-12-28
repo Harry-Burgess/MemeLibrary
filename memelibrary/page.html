@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meme Library</title>
+<style>
+:root {
+  --bg:#111214; --panel:#18191c; --raised:#1f2024; --lane:#0b0c0d; --line:#27292e; --line-2:#34363c;
+  --fg:#e4e4e7; --fg-2:#a1a3aa; --muted:#6c6f77;
+  --accent:#ff8a2a; --accent-dim:rgba(255,138,42,.14);
+  --btn:#26282d; --btn-hover:#2f3137; --wave:#8a909b; --no:#e5484d; --tagged:#5b9dd9;
+  --sans:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+  --r:4px; color-scheme:dark;
+}
+@media (prefers-color-scheme: light) { :root {
+  --bg:#e9ebee; --panel:#f5f6f8; --raised:#ffffff; --lane:#e1e4e8; --line:#d6d9de; --line-2:#c5c9cf;
+  --fg:#18191c; --fg-2:#4b4e55; --muted:#7b7f87; --accent:#d96400; --accent-dim:rgba(217,100,0,.12);
+  --btn:#eef0f3; --btn-hover:#e3e6ea; --wave:#6d737e; --no:#cf2c32; --tagged:#2a6fae; color-scheme:light; } }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { background:var(--bg); color:var(--fg); font:13px/1.45 var(--sans); margin:0; -webkit-font-smoothing:antialiased; }
+:focus-visible { outline:1px solid var(--accent); outline-offset:1px; }
+button, a.btn { display:inline-flex; align-items:center; justify-content:center; font:500 12px/1 var(--sans); height:24px; padding:0 9px; border:1px solid var(--line-2);
+  background:var(--btn); color:var(--fg); border-radius:var(--r); cursor:pointer; white-space:nowrap; text-decoration:none; }
+button:hover, a.btn:hover { background:var(--btn-hover); border-color:var(--muted); }
+button:active { transform:translateY(1px); }
+button.on { border-color:var(--accent); }
+button:disabled { opacity:.5; cursor:default; }
+input { font:12px var(--sans); height:24px; border:1px solid var(--line-2); background:var(--lane); color:var(--fg); border-radius:var(--r); padding:0 7px; }
+input::placeholder { color:var(--muted); }
+.lbl { font:700 9.5px/1 var(--sans); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+
+header { position:sticky; top:0; z-index:5; height:44px; display:flex; align-items:center; gap:10px; padding:0 14px; background:var(--panel); border-bottom:1px solid var(--line); }
+.brand { display:flex; align-items:center; gap:8px; font:700 11px/1 var(--sans); letter-spacing:.12em; color:var(--fg-2); text-transform:uppercase; padding-right:14px; border-right:1px solid var(--line); height:100%; }
+.brand .mark { width:10px; height:10px; background:var(--accent); border-radius:1px; }
+#q { flex:1 1 200px; min-width:120px; max-width:520px; height:28px; font-size:13px; }
+.grp { display:inline-flex; gap:3px; }
+#status { font:11px var(--mono); color:var(--muted); margin-left:auto; white-space:nowrap; font-variant-numeric:tabular-nums; }
+#status.err { color:var(--no); }
+#problem { color:var(--no); font-size:12px; margin-left:auto; }
+#problem:not([hidden]) + #status { margin-left:0; }
+.flag { display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 8px; border:1px solid var(--line-2); border-radius:var(--r); background:var(--btn); color:var(--fg-2); font:500 12px/1 var(--sans); cursor:pointer; user-select:none; white-space:nowrap; }
+.flag:hover { background:var(--btn-hover); }
+.flag input { appearance:none; -webkit-appearance:none; width:8px; height:8px; margin:0; padding:0; border:1px solid var(--muted); border-radius:1px; background:transparent; }
+.flag input:checked { background:var(--accent); border-color:var(--accent); box-shadow:0 0 6px var(--accent); }
+.flag:has(input:checked) { color:var(--fg); border-color:var(--accent); }
+
+.wrap { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:12px; padding:12px; align-items:start; }
+main { min-width:0; display:flex; flex-direction:column; gap:16px; }
+section > .lbl { display:flex; align-items:center; gap:8px; margin-bottom:8px; min-height:24px; }
+section > .lbl .n { font:500 11px var(--mono); letter-spacing:0; color:var(--fg-2); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+.card { display:flex; flex-direction:column; height:auto; padding:0; text-align:left; align-items:stretch; justify-content:flex-start; background:var(--raised); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; cursor:pointer; white-space:normal; }
+.card:hover { background:var(--raised); }
+.card.sel { border-color:var(--accent); box-shadow:0 0 8px var(--accent-dim); }
+.pic { position:relative; aspect-ratio:4/3; background:var(--lane); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.pic img, .pic video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.pic svg { width:60%; height:36px; color:var(--wave); }
+.kind { position:absolute; left:5px; top:5px; font:600 9.5px/16px var(--sans); letter-spacing:.06em; text-transform:uppercase; border-radius:3px; padding:0 5px; color:var(--fg-2); background:var(--panel); border:1px solid var(--line-2); }
+.cap { padding:6px 8px 7px; min-width:0; }
+.cap b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font:600 12px/1.35 var(--sans); overflow-wrap:anywhere; }
+.cap small { display:block; font:10.5px/1.4 var(--mono); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+.empty { color:var(--muted); margin:0; }
+.row { display:flex; align-items:center; gap:8px; padding:5px 8px; background:var(--raised); border:1px solid var(--line); border-radius:var(--r); }
+.rows { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:6px; }
+.row b { flex:1; min-width:0; font:500 12px/1.3 var(--sans); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.links { display:flex; gap:4px; flex-wrap:wrap; }
+
+aside { position:sticky; top:56px; max-height:calc(100vh - 68px); overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:var(--r); }
+aside .big { background:#000; display:flex; align-items:center; justify-content:center; }
+aside .big img, aside .big video { display:block; max-width:100%; max-height:42vh; }
+aside .big audio { width:100%; margin:10px; }
+.info { padding:10px; display:flex; flex-direction:column; gap:10px; }
+.info h1 { font:600 13px/1.35 var(--sans); margin:0; }
+.info p, .info ul { margin:4px 0 0; font-size:12px; color:var(--fg-2); overflow-wrap:anywhere; }
+.info ul { padding-left:16px; }
+.info .file { font:10.5px/1.4 var(--mono); color:var(--muted); }
+.chips { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0; }
+.chip { display:inline-flex; align-items:center; font:500 11.5px/20px var(--sans); border:1px solid var(--line-2); border-radius:3px; background:var(--lane); padding-left:6px; }
+.chip.mine { border-color:var(--tagged); color:var(--tagged); }
+.chip button { height:20px; width:18px; padding:0; border:0; background:none; color:var(--muted); font-size:12px; }
+.chip button:hover { color:var(--no); }
+#addtag { width:100%; }
+#tip { position:fixed; z-index:50; max-width:300px; padding:6px 9px; border:1px solid var(--line-2); border-radius:var(--r); background:var(--panel); color:var(--fg); font:12px/1.45 var(--sans); pointer-events:none; }
+@media (max-width:820px) { .wrap { grid-template-columns:minmax(0,1fr); } aside { position:static; order:-1; max-height:none; } header { height:auto; flex-wrap:wrap; padding:8px 12px; } .brand { height:24px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark"></span>Memes</div>
+  <input id="q" type="search" placeholder="Search memes" aria-label="Search memes" autocomplete="off" autofocus>
+  <span class="grp" id="kinds"><button data-k="" class="on">All</button><button data-k="image">Images</button><button data-k="video">Videos</button><button data-k="sound">Sounds</button></span>
+  <label class="flag" title="Also search KLIPY (GIFs, clips, memes) and Myinstants (sounds) for the same words"><input type="checkbox" id="online">Search online</label>
+  <span id="problem" role="status" hidden><span></span> <button id="again" title="Fix the problem first, then this carries on tagging">Try again</button></span>
+  <span id="status" role="status"></span>
+</header>
+<div class="wrap">
+  <main>
+    <section id="local"><div class="lbl">My library <span class="n" id="count"></span></div><div class="grid" id="grid"></div></section>
+    <section id="sounds" hidden><div class="lbl">Myinstants <span class="n"></span></div><div class="out"></div></section>
+    <section id="klipy" hidden><div class="lbl">Powered by KLIPY <span class="n"></span>
+      <span class="grp" id="ktype"><button data-t="gifs" class="on">GIFs</button><button data-t="clips">Clips</button><button data-t="static-memes">Memes</button></span>
+      <button id="newkey" title="Replace the KLIPY key saved in this browser">Change key</button></div><div class="out"></div></section>
+    <section id="more" hidden><div class="lbl">Search other sites</div><div class="links"></div></section>
+  </main>
+  <aside id="side" hidden></aside>
+</div>
+<div id="tip" hidden></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+let folder = "", ai = false, MEMES = [], kind = "", sel = null, ktype = "gifs", lastData = "";
+let audio = null, audioBtn = null;
+
+/* ---- search: every word you type has to match something; closely related words count for less ---- */
+const RELATED = [
+  "laugh laughing laughter lol lmao lmfao rofl haha hahaha chuckle giggle cackle snicker snigger howling hysterical wheeze",
+  "funny hilarious humor humour comedy comical joke joking amusing amused silly goofy",
+  "awkward cringe cringy uncomfortable embarrassed embarrassing embarrassment silence crickets sheepish uneasy mortified clumsy tumbleweed",
+  "ashamed shame guilty embarrassed humiliated humiliating regret sheepish remorse",
+  "sorry apology apologetic apologise apologize regret forgive guilty",
+  "angry anger mad rage raging furious fury annoyed frustrated frustration tilted yelling outrage livid irate enraged seething fuming pissed salty heated hostile meltdown tantrum",
+  "annoyed annoying irritated irritating frustrated bothered fed exasperated sigh aggravated bugged",
+  "hate hatred hating hater loathing despise spite spiteful bitter resentment",
+  "shout shouting yell yelling scream screaming screech shriek holler loud roar",
+  "sad sadness crying cry tears tearful depressed depressing heartbroken heartbreak upset sorrow unhappy miserable misery gloomy melancholy grief devastated mournful sob sobbing weeping bawling somber",
+  "pain agony hurt hurting ouch suffering ache injury torture wince",
+  "happy happiness joy joyful cheerful delighted glad pleased smile smiling grinning ecstatic overjoyed bliss thrilled elated",
+  "celebrate celebration party victory win winning cheering hype triumph triumphant hooray yay woo congratulations congrats birthday festive",
+  "win winner winning victory victorious triumph champion clutch gg dominating nailed",
+  "excited excitement exciting hype hyped pumped eager thrilled energetic ecstatic",
+  "shocked shock shocking surprised surprise surprising stunned gasp disbelief speechless astonished amazed flabbergasted dumbfounded gobsmacked startled bewildered appalled unexpected incredulous whoa",
+  "wow amazing amazed awesome incredible impressive impressed unbelievable whoa awe breathtaking wonder spectacular",
+  "confused confusion confusing puzzled lost clueless huh what perplexed baffled bewildered stumped disoriented wtf bemused",
+  "scared scary fear fearful afraid terrified terrifying panic horror horrified scream screaming frightened frightening spooked spooky petrified dread",
+  "creepy eerie uncanny unsettling spooky ominous sinister freaky disturbing haunted",
+  "weird strange odd bizarre freaky peculiar unusual weirdo",
+  "panic panicking freakout freaking alarm frantic desperate stressed meltdown hysteria",
+  "fail failure failing failed mistake lose losing loss misplay choke blunder flop oops error whiff fumble botched screwed messed defeat wipeout bungle mishap",
+  "lose losing loser loss lost defeat defeated beaten owned wrecked destroyed",
+  "disaster catastrophe doom doomed ruined tragedy tragic chaos calamity destruction",
+  "unlucky luck misfortune cursed jinx jinxed rigged unfortunate",
+  "lucky luck fortunate jackpot miracle blessed",
+  "cool smooth swagger swag epic badass confident slick stylish drip suave classy",
+  "confident confidence cocky bold assured fearless brave courage courageous",
+  "strong powerful power strength mighty unstoppable beast tough",
+  "suspicious suspicion sus doubt doubtful skeptical sceptical shady shifty sketchy dodgy distrust unconvinced wary dubious paranoid",
+  "lie lying liar dishonest fake bluff bluffing cap bullshit deceive bait",
+  "trick tricked fooled bamboozled prank pranked gotcha bait duped scam scammed fakeout",
+  "disgusted disgust disgusting gross eww ew nasty revolting repulsed vile yuck filthy sickening stinky foul",
+  "smug cocky arrogant arrogance proud smirk smirking conceited superior condescending overconfident snob bragging",
+  "brag bragging boast boasting flex flexing showoff showboating gloating",
+  "proud pride accomplished achievement honored",
+  "stupid stupidity dumb idiot idiotic moron foolish clueless brainless silly fool dense ignorant oblivious imbecile",
+  "smart clever genius intelligent intelligence iq brainy brilliant wise wisdom nerd calculated outsmarted",
+  "thinking think ponder pondering wondering contemplating processing thoughtful pensive",
+  "tired exhausted sleepy yawning fatigued drained weary groggy sleep burnout",
+  "bored boring dull tedious uninterested unimpressed yawning underwhelmed",
+  "unimpressed unamused deadpan underwhelmed unenthusiastic disappointed indifferent meh",
+  "unbothered nonchalant indifferent careless carefree unfazed unphased whatever shrug apathetic",
+  "disappointed disappointment disappointing letdown underwhelmed anticlimactic bummer dismay",
+  "calm relaxed relaxing chill chilling peaceful peace serene zen tranquil soothing cozy content",
+  "relief relieved phew thankful sigh",
+  "thanks thankful grateful gratitude appreciate",
+  "nervous anxious anxiety worried worry worrying stressed stress sweating tense uneasy concerned jittery apprehensive",
+  "tension tense suspense suspenseful intense nerve pressure cliffhanger",
+  "agree agreed agreement yes yeah yep yup approve approval thumbs nod nodding okay ok valid correct endorsement",
+  "no nope nah refuse refusal reject rejection deny denied disagree disapproval decline",
+  "stare staring stares look looking glare gaze gazing watching eyes peeking",
+  "judging judgment judgement judgmental disapproval disapproving stern sideeye",
+  "dead death die died dying killed kill deceased rip lifeless fatal murder",
+  "kill killing killer slay eliminated destroyed murder headshot assassinate",
+  "fight fighting battle combat war brawl attack punch beating",
+  "hit punch slap slapping smack smacked bonk kick whack knocked",
+  "fall falling fell trip tripping slip tumble faceplant wipeout collapse",
+  "explode explosion explosive boom blast bomb bang grenade",
+  "chaos chaotic crazy insane insanity unhinged wild madness mad deranged manic berserk bonkers nuts mental feral psycho frenzy pandemonium",
+  "love loving heart romance romantic affection crush adore",
+  "adorable cute wholesome sweet innocent lovable",
+  "flirt flirty flirting rizz seductive suggestive charming charisma smooth",
+  "horny lust thirsty seductive simp craving",
+  "dance dancing dancer groove twerking boogie",
+  "begging beg plead pleading please desperate desperation mercy",
+  "betrayal betrayed traitor backstab backstabbed snake treason impostor",
+  "insult insulted insulting roast roasted disrespect diss rude mocking burn owned",
+  "mock mocking taunt taunting tease teasing ridicule trolling sarcastic",
+  "sarcastic sarcasm ironic irony facetious",
+  "rude disrespect disrespectful impolite dismissive disrespecting insolent",
+  "respect admiration honor salute admire praise",
+  "praise compliment applause clapping bravo applaud congratulations",
+  "helpless hopeless powerless despair desperate trapped defeated",
+  "resigned resignation acceptance accepting giving surrender quit quitting",
+  "leaving leave goodbye bye farewell",
+  "escape fleeing flee run running retreat chase",
+  "hide hiding sneaky sneaking lurking stealth",
+  "sneaky devious mischievous sly cunning scheming plotting crafty",
+  "evil villain sinister menacing wicked devious malicious",
+  "quiet silent silence hush shush shh mute speechless",
+  "shush shh hush quiet silencing",
+  "serious seriously stern solemn focused grave",
+  "focused focus concentrate concentrating determined locked concentration attentive",
+  "determined determination motivated motivation grindset perseverance persistent",
+  "waiting wait patient patience impatient delayed",
+  "hurry rushing rush fast quick speed urgent",
+  "slow lag lagging laggy delayed buffering loading sluggish",
+  "broken glitch bug malfunction crash error buggy",
+  "greedy greed money rich wealthy cash",
+  "jealous jealousy envious envy",
+  "lazy idle slacker procrastinating unproductive jobless couch",
+  "old outdated retro nostalgia nostalgic vintage",
+  "kid kids child children toddler baby",
+  "dog puppy doggo hound pup",
+  "cat kitten kitty feline",
+  "monkey ape chimp chimpanzee gorilla",
+  "heroic hero brave saviour savior courage",
+  "cheat cheating cheater hacker hacking rigged",
+  "noob beginner newbie bad unskilled incompetent trash",
+  "skilled skill skillful talented pro masterclass talent expert",
+  "bad awful terrible horrible trash crap garbage atrocious dreadful",
+  "good great nice excellent fantastic perfect superb wonderful brilliant",
+  "dramatic drama melodramatic exaggerated overreacting theatrical",
+  "confess confession admit admitting",
+  "caught exposed busted discovered",
+  "lonely alone loneliness isolated ignored",
+  "sick ill poisoned nauseous vomit puke gagging unwell",
+  "drunk drinking alcohol wasted tipsy",
+  "hungry food eating starving snacks",
+].map(s => s.split(" ").map(stem));
+const SKIP = new Set("a an the of to in on at for and or is it i me my when with that this".split(" "));
+function stem(w) {
+  w = w.toLowerCase();
+  if (/ie[sd]$/.test(w)) w = w.slice(0, -3) + "y";                     // cried -> cry
+  for (const s of ["ingly", "edly", "ness", "ing", "ed", "ly", "es", "s", "y", "e"])
+    if (w.endsWith(s) && w.length - s.length >= 3) { w = w.slice(0, -s.length); break; }
+  if (w.length > 3) w = w.replace(/[iye]$/, "");                       // happiness, happy -> same
+  return w.replace(/([^aeiou])\1$/, "$1");                             // sobbing -> sob
+}
+const words = s => (s || "").toLowerCase().normalize("NFKD").replace(/['’]/g, "").split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(stem);
+function index(m) {
+  m.fields = [[10, m.mine.flatMap(words)], [7, words(m.title)], [6, m.tags.flatMap(words)], [5, words(m.name.replace(/\.\w+$/, ""))],
+    [3, words(m.words)], [2, m.use_when.flatMap(words)], [1.5, words(m.description)]].map(([w, ws]) => [w, new Set(ws)]);
+}
+function hit(m, w, partial) {
+  let best = 0;
+  for (const [weight, set] of m.fields) {
+    if (!partial && weight < 5) break;           // synonyms only count in tags, titles and file names
+    if (set.has(w)) best = Math.max(best, weight);
+    else if (partial && w.length >= 3) for (const x of set) if (x.startsWith(w)) { best = Math.max(best, weight * .7); break; }
+  }
+  return best;
+}
+function score(m, query) {
+  let total = 0;
+  for (const w of query) {
+    let s = hit(m, w, true);
+    if (!s) for (const g of RELATED) if (g.includes(w)) for (const r of g) s = Math.max(s, hit(m, r, false) * .1);   // .1: always below an exact match
+    if (!s) return 0;
+    total += s;
+  }
+  return total;
+}
+function matches() {
+  const all = words($("q").value), query = all.filter(w => !SKIP.has(w));
+  const pool = MEMES.filter(m => !kind || m.kinds.includes(kind));
+  if (!all.length) return pool.sort((a, b) => b.added - a.added);
+  return pool.map(m => [score(m, query.length ? query : all), m]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+}
+
+/* ---- my library ---- */
+const fileUrl = m => "/file?p=" + encodeURIComponent(m.rel);
+const title = m => m.title || m.name;
+const isVideo = m => m.kinds.length && !["jpg", "jpeg", "png", "webp", "bmp", "gif", "mp3", "wav", "ogg", "m4a", "flac"].includes(m.ext);
+const isAudio = m => ["mp3", "wav", "ogg", "m4a", "flac"].includes(m.ext);
+function soundIcon() {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 64 24");
+  s.innerHTML = [4, 10, 16, 8, 20, 12, 22, 9, 17, 6, 12, 5].map((h, i) => `<rect x="${i * 5 + 3}" y="${12 - h / 2}" width="2.5" height="${h}" fill="currentColor"/>`).join("");
+  return s;
+}
+function card(m) {
+  const pic = el("div", { className: "pic" });
+  if ((m.thumb || m.kinds.includes("image")) && m.kinds.some(k => k !== "sound")) pic.append(el("img", { src: m.thumb ? "/thumb/" + m.thumb : fileUrl(m), alt: "", loading: "lazy" })); else pic.append(soundIcon());
+  pic.append(el("span", { className: "kind", textContent: m.kinds.includes("video") ? (m.ext === "gif" ? "gif" : "video") : m.kinds[0] }));
+  const b = el("button", { className: "card" + (m.rel === sel ? " sel" : "") }, pic,
+    el("div", { className: "cap" }, el("b", { textContent: title(m) }), el("small", { textContent: m.state === "ok" ? m.name : m.state === "waiting" ? (ai ? "waiting for tags" : m.name) : m.state === "untagged" ? m.name : "couldn't be tagged" })));
+  b.dataset.rel = m.rel;
+  b.onclick = () => { sel = m.rel; document.querySelectorAll(".card.sel").forEach(c => c.classList.remove("sel")); b.classList.add("sel"); detail(true); };
+  if (m.kinds.includes("video")) {                    // plays silently while the mouse is over it
+    let live = null;
+    b.onmouseenter = () => { live = m.ext === "gif" ? el("img", { src: fileUrl(m), alt: "" }) : el("video", { src: fileUrl(m), muted: true, loop: true, autoplay: true, playsInline: true }); pic.insertBefore(live, pic.lastChild); };
+    b.onmouseleave = () => { if (live) { live.removeAttribute("src"); live.remove(); live = null; } };
+  }
+  return b;
+}
+function draw() {
+  const found = matches(), q = $("q").value.trim();
+  $("count").textContent = q || kind ? `${found.length} of ${MEMES.length}` : MEMES.length;
+  $("grid").replaceChildren(...found.map(card));
+  if (!found.length && MEMES.length) $("grid").append(el("p", { className: "empty", textContent: "Nothing saved matches that." }));
+  if (!MEMES.length && folder) $("grid").append(el("p", { className: "empty", textContent: "No memes yet. Put some in " + folder }));
+}
+async function api(what, body) {
+  const r = await fetch("/api/" + what, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({ error: "the server didn't answer properly" }));
+  if (d.error || !r.ok) throw new Error(d.error || r.status);
+  return d;
+}
+const fail = e => { $("status").textContent = "FAILED: " + e.message; $("status").className = "err"; };
+async function retry(btn, body) {
+  btn.disabled = true;
+  try { await api("retry", body); await load(true); } catch (e) { fail(e); }
+  btn.disabled = false;
+}
+$("again").onclick = e => retry(e.target, {});
+function detail(play) {
+  const m = MEMES.find(x => x.rel === sel), side = $("side");
+  side.hidden = !m; if (!m) return;
+  if (play) stopSound();
+  let big = side.querySelector(".big");
+  if (play || !big || big.dataset.rel !== m.rel) {     // keep it playing when only the tags changed
+    big = el("div", { className: "big" }); big.dataset.rel = m.rel;
+    big.append(isAudio(m) ? el("audio", { src: fileUrl(m), controls: true, autoplay: !!play }) : isVideo(m) ? el("video", { src: fileUrl(m), controls: true, autoplay: !!play, playsInline: true })
+      : el("img", { src: fileUrl(m), alt: title(m) }));
+  }
+  const edit = async (tag, on) => { try { await api("edit", { rel: m.rel, tag, on }); await load(true); } catch (e) { fail(e); } };
+  const chip = (t, mine) => { const x = el("button", { textContent: "×", onclick: () => edit(t, false) }); x.setAttribute("aria-label", "Remove tag " + t); return el("span", { className: "chip" + (mine ? " mine" : ""), textContent: t }, x); };
+  const add = el("input", { id: "addtag", placeholder: "Add a tag, then Enter" });
+  add.setAttribute("aria-label", "Add a tag");
+  add.onkeydown = async e => { if (e.key === "Enter" && add.value.trim()) { const v = add.value; add.disabled = true; await edit(v, true); $("addtag")?.focus(); } };
+  const part = (label, ...n) => el("div", {}, el("span", { className: "lbl", textContent: label }), ...n);
+  const info = el("div", { className: "info" }, el("h1", { textContent: title(m) }),
+    el("div", {}, el("button", { textContent: "Show in folder", title: "Opens its folder, ready to drag into your editor", onclick: () => api("show", { rel: m.rel }).catch(fail) }), ...(ai && m.state === "failed" ? [" ", el("button", { textContent: "Try again", title: "Has Gemini tag this one again", onclick: e => retry(e.target, { rel: m.rel }) })] : [])),
+    part("Tags", el("div", { className: "chips" }, ...m.mine.map(t => chip(t, true)), ...m.tags.map(t => chip(t, false))), add));
+  if (m.description) info.append(part("What it is", el("p", { textContent: m.description })));
+  if (m.words) info.append(part("Words in it", el("p", { textContent: m.words })));
+  if (m.use_when.length) info.append(part("Fits when", el("ul", {}, ...m.use_when.map(t => el("li", { textContent: t })))));
+  info.append(el("div", { className: "file", textContent: m.rel }));
+  if (side.firstChild === big) { side.querySelector(".info").replaceWith(info); } else side.replaceChildren(big, info);
+}
+async function load(force) {
+  try {
+    const r = await fetch("/api/memes", { cache: "no-store" });
+    if (!r.ok) throw new Error("server error " + r.status);
+    const text = await r.text(), d = JSON.parse(text);
+    $("status").className = ""; $("status").textContent = d.waiting && !d.problem && d.ai ? `tagging: ${d.waiting} to go` : "";
+    $("problem").hidden = !d.problem; $("problem").firstChild.textContent = d.problem ? "Tagging has stopped. " + d.problem : ""; folder = d.folder; ai = d.ai;
+    if (force || text !== lastData) {
+      lastData = text; MEMES = d.memes; MEMES.forEach(index); draw();
+      if (!(document.activeElement?.id === "addtag" && document.activeElement.value && !document.activeElement.disabled)) detail(false);
+    }
+    return d.waiting;
+  } catch (e) { fail(e.message === "Failed to fetch" ? new Error("server isn't running") : e); }
+}
+(async function poll() { if (!document.hidden) await load(); setTimeout(poll, 5000); })();
+addEventListener("focus", () => load());
+
+/* ---- online ---- */
+function stopSound() { if (audio) audio.pause(); if (audioBtn) audioBtn.textContent = "▶"; audio = audioBtn = null; }
+function toggleSound(url, btn) {
+  const same = audioBtn === btn; stopSound(); if (same) return;
+  audio = new Audio(url); audioBtn = btn; btn.textContent = "■"; audio.onended = stopSound;
+  audio.play().catch(() => { stopSound(); fail(new Error("couldn't play that sound")); });
+}
+let turn = 0;
+const note = t => el("p", { className: "empty", textContent: t });
+async function searchOnline() {
+  const q = $("q").value.trim(), on = $("online").checked && q, my = ++turn;
+  $("q").placeholder = $("online").checked ? "Search KLIPY" : "Search memes";      // KLIPY requires this wording
+  const wantSound = on && (!kind || kind === "sound"), wantPic = on && kind !== "sound";
+  $("sounds").hidden = !wantSound; $("klipy").hidden = !wantPic; $("more").hidden = !on;
+  if (!on) return;
+  const e = encodeURIComponent(q);
+  $("more").querySelector(".links").replaceChildren(...[["Tenor", `https://tenor.com/search/${encodeURIComponent(q.replace(/\s+/g, "-"))}-gifs`], ["GIPHY", `https://giphy.com/search/${encodeURIComponent(q.replace(/\s+/g, "-"))}`],
+    ["YouTube", `https://www.youtube.com/results?search_query=${e}+meme`], ["Know Your Meme", `https://knowyourmeme.com/search?q=${e}`]]
+    .map(([n, href]) => el("a", { className: "btn", textContent: n, href, target: "_blank", rel: "noopener noreferrer" })));
+  if (wantSound) soundSearch(q, my);
+  if (wantPic) klipySearch(q, my);
+}
+async function soundSearch(q, my) {
+  const box = $("sounds"), out = box.querySelector(".out"), n = box.querySelector(".n");
+  n.textContent = ""; out.replaceChildren(note("Searching..."));
+  let d; try { d = await (await fetch("/api/myinstants?q=" + encodeURIComponent(q))).json(); } catch (e) { d = { error: "Search failed: " + e.message }; }
+  if (my !== turn) return;
+  if (d.error) return out.replaceChildren(note(d.error));
+  n.textContent = d.found.length;
+  if (!d.found.length) return out.replaceChildren(note("No sounds found."));
+  out.replaceChildren(el("div", { className: "rows" }, ...d.found.map(s => {
+    const p = el("button", { textContent: "▶", onclick: () => toggleSound(s.url, p) }); p.setAttribute("aria-label", "Play " + s.title);
+    const save = el("button", { textContent: "Save", title: "Downloads it into Sounds in your memes folder", onclick: async () => {
+      save.disabled = true; save.textContent = "Saving";
+      try { await api("save", { url: s.url, title: s.title }); save.textContent = "Saved"; load(); } catch (e) { save.disabled = false; save.textContent = "Save"; fail(e); } } });
+    return el("div", { className: "row" }, p, el("b", { textContent: s.title }), save);
+  })));
+}
+const store = { get: () => { try { return localStorage.getItem("klipy_key") || ""; } catch (e) { return ""; } }, set: v => { try { localStorage.setItem("klipy_key", v); } catch (e) {} } };
+function askKey(msg) {
+  const out = $("klipy").querySelector(".out"), i = el("input", { placeholder: "KLIPY key", type: "password", autocomplete: "off" }); i.setAttribute("aria-label", "KLIPY key");
+  const use = () => { if (i.value.trim()) { store.set(i.value.trim()); searchOnline(); } };
+  i.onkeydown = e => { if (e.key === "Enter") use(); };
+  $("newkey").hidden = true;
+  out.replaceChildren(el("div", { className: "links" }, i, el("button", { textContent: "Use key", onclick: use }), el("a", { className: "btn", textContent: "Get a free key", href: "https://partner.klipy.com/", target: "_blank", rel: "noopener noreferrer" })));
+  if (msg) out.append(note(msg));
+}
+function mediaUrl(file, kinds) {                       // smallest-first preview from KLIPY's size/format table
+  if (!file) return "";
+  for (const k of kinds) { const f = file[k]; if (typeof f === "string") return f; if (f && typeof f.url === "string") return f.url; }
+  for (const size of ["sm", "md", "xs", "hd"]) if (file[size] && typeof file[size] === "object") for (const k of kinds) if (file[size][k]?.url) return file[size][k].url;
+  return "";
+}
+async function klipySearch(q, my) {
+  const box = $("klipy"), out = box.querySelector(".out"), n = box.querySelector(".n"), key = store.get();
+  n.textContent = ""; if (!key) return askKey();
+  $("newkey").hidden = false; out.replaceChildren(note("Searching..."));
+  let d; try { d = await (await fetch(`https://api.klipy.com/api/v1/${encodeURIComponent(key)}/${ktype}/search?per_page=24&q=${encodeURIComponent(q)}`, { referrerPolicy: "no-referrer" })).json(); } catch (e) { d = null; }
+  if (my !== turn) return;
+  if (!d || !d.result) { const m = [].concat(d?.errors?.message || "KLIPY didn't answer.").join(" "); return /key/i.test(m) ? askKey(m) : out.replaceChildren(note(m)); }
+  const items = (Array.isArray(d.data) ? d.data : d.data?.data || []).filter(x => x.file);
+  n.textContent = items.length; if (!items.length) return out.replaceChildren(note("Nothing found."));
+  const site = { gifs: "gifs", clips: "clips", "static-memes": "memes" }[ktype];
+  out.replaceChildren(el("div", { className: "grid" }, ...items.map(x => {
+    const still = mediaUrl(x.file, ktype === "static-memes" ? ["webp", "jpg", "png", "gif"] : ["webp", "gif", "jpg"]);
+    const pic = el("div", { className: "pic" }, el("img", { src: still, alt: x.title || "", loading: "lazy" }));
+    const link = el("a", { className: "card", href: x.url && /^https:\/\/([\w-]+\.)*klipy\.com\//.test(x.url) && !/\.\w{3,4}$/.test(x.url) ? x.url : `https://klipy.com/${site}/${encodeURIComponent(x.slug || "")}`, target: "_blank", rel: "noopener noreferrer", title: "Opens it on KLIPY" },
+      pic, el("div", { className: "cap" }, el("b", { textContent: x.title || "Untitled" })));
+    link.style.textDecoration = "none"; link.style.color = "inherit"; return link;
+  })));
+}
+
+/* ---- controls ---- */
+let wait = null;
+$("q").oninput = () => { draw(); clearTimeout(wait); wait = setTimeout(searchOnline, 600); };
+$("online").onchange = searchOnline;
+$("newkey").onclick = () => askKey();
+const pick = (box, attr, fn) => box.onclick = e => { const b = e.target.closest("button"); if (!b) return; box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); fn(b.dataset[attr]); };
+pick($("kinds"), "k", k => { kind = k; draw(); searchOnline(); });
+pick($("ktype"), "t", t => { ktype = t; klipySearch($("q").value.trim(), ++turn); });
+addEventListener("keydown", e => { if (e.key === "/" && !/INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); $("q").select(); } });
+(() => {   // tooltips
+  const tip = $("tip"); let tt = null, on = null;
+  const hide = () => { clearTimeout(tt); on = null; tip.hidden = true; };
+  document.addEventListener("mouseover", e => {
+    const t = e.target.closest("[title], [data-tip]"); if (t === on) return;
+    hide(); if (!t) return;
+    if (t.hasAttribute("title")) { if (t.title) t.dataset.tip = t.title; t.removeAttribute("title"); }
+    if (!t.dataset.tip) return; on = t;
+    tt = setTimeout(() => {
+      tip.textContent = t.dataset.tip; tip.hidden = false;
+      const r = t.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+      Object.assign(tip.style, { left: Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + "px", top: (r.bottom + 6 + h > innerHeight ? r.top - h - 6 : r.bottom + 6) + "px" });
+    }, 450);
+  });
+  ["mousedown", "scroll", "keydown"].forEach(ev => addEventListener(ev, hide, true));
+})();
+</script>
+</body>
+</html>
