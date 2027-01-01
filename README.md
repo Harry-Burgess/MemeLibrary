@@ -16,8 +16,6 @@ Searching for "awkward" finds everything that fits, whatever the files are calle
 
 ![Search results for awkward](docs/search.png)
 
-*The game, footage and artwork in these screenshots were made up for this README.*
-
 Your memes are never renamed, moved or changed. It runs on your own computer, and nothing is uploaded unless you turn on
 tagging or online search.
 
