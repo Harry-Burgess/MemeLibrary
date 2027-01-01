@@ -70,6 +70,15 @@ and the page says so. AI tags can be wrong: click a meme to fix them.
 
 Check that you're allowed to use a meme or sound before you publish something with it.
 
+## Tests
+
+```
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+They use temporary folders and ignore your `.env`.
+
 ## Good to know
 
 - Pictures: jpg, png, webp, bmp. Videos: mp4, mov, webm, mkv, gif. Sounds: mp3, wav, ogg, m4a, flac.
