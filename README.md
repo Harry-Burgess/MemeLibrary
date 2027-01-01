@@ -10,6 +10,14 @@ files are called.
 - **Your own tags count most.** Add or remove any tag. They stay with a file when you rename or move it.
 - **Search online too**, with one switch: GIFs, clips and memes from KLIPY, and sounds from Myinstants.
 
+![The whole library, with one meme open](docs/library.png)
+
+Searching for "awkward" finds everything that fits, whatever the files are called:
+
+![Search results for awkward](docs/search.png)
+
+*The game, footage and artwork in these screenshots were made up for this README.*
+
 Your memes are never renamed, moved or changed. It runs on your own computer, and nothing is uploaded unless you turn on
 tagging or online search.
 
